@@ -1,0 +1,170 @@
+"use client";
+
+import { create } from "zustand";
+import type { Snapshot, InspectReport } from "@/lib/supabase/types";
+import type { SectionId, SectionStatus, Theme } from "@/types";
+
+type HighlightMap = {
+  invalidCells?: Record<number, string[]>;
+  outlierCells?: Record<number, string[]>;
+  outlierRows?: number[];
+  invalidRows?: number[];
+  featureColumns?: string[];
+};
+
+type AppState = {
+  // theme
+  theme: Theme;
+  setTheme: (t: Theme) => void;
+  toggleTheme: () => void;
+
+  // project
+  projectId: string | null;
+  projectName: string | null;
+  activeSnapshotId: string | null;
+  snapshots: Snapshot[];
+  setProject: (payload: { id: string; name: string; activeSnapshotId: string | null }) => void;
+  setSnapshots: (s: Snapshot[]) => void;
+  setActiveSnapshotId: (id: string) => void;
+
+  // data preview in viewer
+  viewerColumns: string[];
+  viewerRows: Record<string, any>[];
+  viewerRowCount: number;
+  setViewerData: (d: { columns: string[]; rows: Record<string, any>[]; row_count: number }) => void;
+
+  // undo/redo (snapshot-id history)
+  historyPast: string[];
+  historyFuture: string[];
+  pushHistory: (id: string) => void;
+  undo: () => string | null;
+  redo: () => string | null;
+
+  // sections
+  activeSection: SectionId;
+  setActiveSection: (s: SectionId) => void;
+  sectionStatus: Record<SectionId, SectionStatus>;
+  setSectionStatus: (s: SectionId, v: SectionStatus) => void;
+
+  // Section 1 report
+  inspectReport: InspectReport | null;
+  setInspectReport: (r: InspectReport | null) => void;
+
+  // Panel
+  panelPinned: boolean;
+  setPanelPinned: (v: boolean) => void;
+
+  // Column sidebar
+  selectedColumn: string | null;
+  setSelectedColumn: (c: string | null) => void;
+
+  // cell/row highlights driven by sections
+  highlights: HighlightMap;
+  setHighlights: (h: HighlightMap) => void;
+
+  // split lineage
+  splitOriginId: string | null;
+  trainSnapshotId: string | null;
+  testSnapshotId: string | null;
+  setSplit: (origin: string, train: string, test: string) => void;
+};
+
+export const useAppStore = create<AppState>((set, get) => ({
+  theme: "dark",
+  setTheme: (t) => {
+    set({ theme: t });
+    if (typeof document !== "undefined") {
+      document.documentElement.setAttribute("data-theme", t);
+      try { localStorage.setItem("dataforge_theme", t); } catch {}
+    }
+  },
+  toggleTheme: () => {
+    const next = get().theme === "dark" ? "light" : "dark";
+    get().setTheme(next);
+  },
+
+  projectId: null,
+  projectName: null,
+  activeSnapshotId: null,
+  snapshots: [],
+  setProject: ({ id, name, activeSnapshotId }) =>
+    set({ projectId: id, projectName: name, activeSnapshotId }),
+  setSnapshots: (s) => set({ snapshots: s }),
+  setActiveSnapshotId: (id) => {
+    const prev = get().activeSnapshotId;
+    if (prev && prev !== id) {
+      const past = [...get().historyPast, prev];
+      set({ historyPast: past, historyFuture: [] });
+    }
+    set({ activeSnapshotId: id });
+  },
+
+  viewerColumns: [],
+  viewerRows: [],
+  viewerRowCount: 0,
+  setViewerData: ({ columns, rows, row_count }) =>
+    set({ viewerColumns: columns, viewerRows: rows, viewerRowCount: row_count }),
+
+  historyPast: [],
+  historyFuture: [],
+  pushHistory: (id) => set({ historyPast: [...get().historyPast, id], historyFuture: [] }),
+  undo: () => {
+    const past = [...get().historyPast];
+    if (past.length === 0) return null;
+    const prev = past.pop()!;
+    const current = get().activeSnapshotId;
+    set({
+      historyPast: past,
+      historyFuture: current ? [current, ...get().historyFuture] : get().historyFuture,
+      activeSnapshotId: prev,
+    });
+    return prev;
+  },
+  redo: () => {
+    const fut = [...get().historyFuture];
+    if (fut.length === 0) return null;
+    const next = fut.shift()!;
+    const current = get().activeSnapshotId;
+    set({
+      historyFuture: fut,
+      historyPast: current ? [...get().historyPast, current] : get().historyPast,
+      activeSnapshotId: next,
+    });
+    return next;
+  },
+
+  activeSection: 1,
+  setActiveSection: (s) => set({ activeSection: s }),
+  sectionStatus: {
+    1: "not_started",
+    2: "not_started",
+    3: "not_started",
+    4: "not_started",
+    5: "not_started",
+    6: "not_started",
+    7: "not_started",
+    8: "not_started",
+    9: "not_started",
+    10: "not_started",
+  },
+  setSectionStatus: (s, v) =>
+    set({ sectionStatus: { ...get().sectionStatus, [s]: v } }),
+
+  inspectReport: null,
+  setInspectReport: (r) => set({ inspectReport: r }),
+
+  panelPinned: false,
+  setPanelPinned: (v) => set({ panelPinned: v }),
+
+  selectedColumn: null,
+  setSelectedColumn: (c) => set({ selectedColumn: c }),
+
+  highlights: {},
+  setHighlights: (h) => set({ highlights: h }),
+
+  splitOriginId: null,
+  trainSnapshotId: null,
+  testSnapshotId: null,
+  setSplit: (origin, train, test) =>
+    set({ splitOriginId: origin, trainSnapshotId: train, testSnapshotId: test }),
+}));
