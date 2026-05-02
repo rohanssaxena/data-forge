@@ -211,7 +211,7 @@ function ProjectCardView({
         <Badge mono>{p.latest_snapshot?.name ?? "v1"}</Badge>
       </div>
       <div
-        className="mt-4 h-16 rounded mono text-[10px] p-2 overflow-hidden"
+        className="mt-4 h-16 rounded mono text-xs p-2 overflow-hidden"
         style={{
           background: "var(--color-bg-secondary)",
           color: "var(--color-text-secondary)",

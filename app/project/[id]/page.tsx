@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { api } from "@/lib/api";
 import { useAppStore } from "@/store/useAppStore";
@@ -8,7 +8,6 @@ import { Toolbar } from "@/components/toolbar/Toolbar";
 import { DataViewer } from "@/components/viewer/DataViewer";
 import { FloatingPanel } from "@/components/panel/FloatingPanel";
 import { ColumnSidebar } from "@/components/viewer/ColumnSidebar";
-import { SECTIONS } from "@/types";
 
 export default function ProjectPage() {
   const params = useParams();
@@ -20,18 +19,12 @@ export default function ProjectPage() {
     setSnapshots,
     activeSnapshotId,
     setViewerData,
-    activeSection,
-    setActiveSection,
-    sectionStatus,
-    panelPinned,
     setInspectReport,
     setSectionStatus,
     selectedColumn,
+    panelOpen,
   } = useAppStore();
 
-  const [menuOpen, setMenuOpen] = useState(true);
-
-  // Load project + snapshots
   useEffect(() => {
     (async () => {
       try {
@@ -54,7 +47,6 @@ export default function ProjectPage() {
     })();
   }, [projectId, router, setProject, setSnapshots]);
 
-  // Whenever active snapshot changes: fetch preview
   useEffect(() => {
     if (!activeSnapshotId) return;
     (async () => {
@@ -67,7 +59,6 @@ export default function ProjectPage() {
     })();
   }, [activeSnapshotId, setViewerData]);
 
-  // Auto-run Section 1 on project open
   useEffect(() => {
     if (!activeSnapshotId) return;
     (async () => {
@@ -84,40 +75,8 @@ export default function ProjectPage() {
 
   return (
     <div className="flex flex-col h-screen">
-      <Toolbar menuOpen={menuOpen} setMenuOpen={setMenuOpen} />
+      <Toolbar />
       <div className="flex flex-1 min-h-0">
-        {menuOpen && (
-          <aside
-            className="w-56 shrink-0 border-r overflow-y-auto"
-            style={{ borderColor: "var(--color-border)", background: "var(--color-bg-secondary)" }}
-          >
-            <div
-              className="px-3 py-2 text-[11px] uppercase tracking-wider sans"
-              style={{ color: "var(--color-text-secondary)" }}
-            >
-              Sections
-            </div>
-            {SECTIONS.map((s) => (
-              <button
-                key={s.id}
-                onClick={() => setActiveSection(s.id)}
-                className={`section-row ${activeSection === s.id ? "active" : ""}`}
-              >
-                <StatusDot status={sectionStatus[s.id]} />
-                <span className="sans text-xs">
-                  <span
-                    className="mono mr-1"
-                    style={{ color: "var(--color-text-secondary)" }}
-                  >
-                    {String(s.id).padStart(2, "0")}
-                  </span>
-                  {s.name}
-                </span>
-              </button>
-            ))}
-          </aside>
-        )}
-
         <main
           className="flex-1 flex min-h-0 relative"
           style={{ background: "var(--color-bg)" }}
@@ -133,31 +92,9 @@ export default function ProjectPage() {
               <ColumnSidebar />
             </aside>
           )}
-          {panelPinned ? (
-            <aside
-              className="w-[420px] shrink-0 border-l overflow-y-auto"
-              style={{ borderColor: "var(--color-border)", background: "var(--color-bg)" }}
-            >
-              <FloatingPanel pinned />
-            </aside>
-          ) : (
-            <FloatingPanel pinned={false} />
-          )}
+          {panelOpen && <FloatingPanel />}
         </main>
       </div>
     </div>
-  );
-}
-
-function StatusDot({ status }: { status: "not_started" | "in_progress" | "complete" }) {
-  if (status === "complete")
-    return <span className="inline-block w-2 h-2 rounded-full" style={{ background: "var(--color-success)" }} />;
-  if (status === "in_progress")
-    return <span className="inline-block w-2 h-2 rounded-full" style={{ background: "var(--color-warning)" }} />;
-  return (
-    <span
-      className="inline-block w-2 h-2 rounded-full border"
-      style={{ borderColor: "var(--color-border)" }}
-    />
   );
 }

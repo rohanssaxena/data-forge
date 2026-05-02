@@ -51,7 +51,7 @@ export function SnapshotManager({ open, onClose }: { open: boolean; onClose: () 
         <div className="flex-1 overflow-y-auto max-h-[70vh]">
           <table className="w-full text-xs">
             <thead
-              className="sans text-[10px] uppercase tracking-wide"
+              className="sans text-xs uppercase tracking-wide"
               style={{ color: "var(--color-text-secondary)" }}
             >
               <tr style={{ borderBottom: "1px solid var(--color-border)" }}>
@@ -116,7 +116,7 @@ export function SnapshotManager({ open, onClose }: { open: boolean; onClose: () 
               </div>
               {diff.sample_changed.length > 0 && (
                 <div
-                  className="mono text-[10px] max-h-48 overflow-auto p-2 rounded"
+                  className="mono text-xs max-h-48 overflow-auto p-2 rounded"
                   style={{ background: "var(--color-bg)", color: "var(--color-text-secondary)" }}
                 >
                   {diff.sample_changed.slice(0, 30).map((c: any, i: number) => (
@@ -202,10 +202,10 @@ function SnapshotRow({
         {new Date(s.created_at).toLocaleTimeString()}
       </td>
       <td className="px-2 py-2">
-        <label className="sans text-[10px] flex items-center gap-1">
+        <label className="sans text-xs flex items-center gap-1">
           <input type="checkbox" checked={aChecked} onChange={onToggleA} /> A
         </label>
-        <label className="sans text-[10px] flex items-center gap-1">
+        <label className="sans text-xs flex items-center gap-1">
           <input type="checkbox" checked={bChecked} onChange={onToggleB} /> B
         </label>
       </td>

@@ -31,30 +31,30 @@ export function ElbowCurve({
         <CartesianGrid stroke="var(--color-border)" strokeDasharray="3 3" />
         <XAxis
           dataKey="component"
-          tick={{ fill: "var(--color-text-secondary)", fontSize: 10 }}
+          tick={{ fill: "var(--color-text-secondary)", fontSize: 12 }}
           label={{
             value: "Component",
             position: "insideBottom",
             offset: -2,
             fill: "var(--color-text-secondary)",
-            fontSize: 10,
+            fontSize: 12,
           }}
         />
         <YAxis
-          tick={{ fill: "var(--color-text-secondary)", fontSize: 10 }}
+          tick={{ fill: "var(--color-text-secondary)", fontSize: 12 }}
           label={{
             value: "% variance",
             angle: -90,
             position: "insideLeft",
             fill: "var(--color-text-secondary)",
-            fontSize: 10,
+            fontSize: 12,
           }}
         />
         <Tooltip
           contentStyle={{
             background: "var(--color-bg)",
             border: "1px solid var(--color-border)",
-            fontSize: 11,
+            fontSize: 13,
           }}
         />
         <ReferenceLine y={95} stroke="var(--color-warning)" strokeDasharray="3 3" />

@@ -22,8 +22,17 @@ const config: Config = {
         success: "var(--color-success)",
       },
       fontFamily: {
-        sans: ["var(--font-geist-sans)", "system-ui", "sans-serif"],
-        mono: ["var(--font-geist-mono)", "ui-monospace", "monospace"],
+        sans: ["var(--font-sans)"],
+        mono: ["var(--font-mono)"],
+      },
+      /* Aligned with app/globals.css --fs-* (13px body, proportional scale) */
+      fontSize: {
+        xs: ["13px", "1.2"],
+        sm: ["13px", "1.4"],
+        md: ["14px", "1.4"],
+        lg: ["15px", "1.4"],
+        xl: ["17px", "1.3"],
+        "2xl": ["19px", "1.25"],
       },
     },
   },

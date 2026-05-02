@@ -1,10 +1,8 @@
 "use client";
 
-import { useEffect } from "react";
 import { useAppStore } from "@/store/useAppStore";
 import { api } from "@/lib/api";
 import { Button } from "@/components/ui/Button";
-import { Badge } from "@/components/ui/Badge";
 
 export function Section1() {
   const {
@@ -13,6 +11,9 @@ export function Section1() {
     setInspectReport,
     setSectionStatus,
     setSelectedColumn,
+    selectedColumn,
+    columnReview,
+    setColumnReview,
   } = useAppStore();
 
   const refresh = async () => {
@@ -25,99 +26,164 @@ export function Section1() {
 
   if (!inspectReport) {
     return (
-      <div className="space-y-3">
-        <p className="sans text-sm" style={{ color: "var(--color-text-secondary)" }}>
-          No inspection yet.
-        </p>
-        <Button variant="primary" onClick={refresh}>
-          Run inspection
-        </Button>
+      <div style={{ padding: "var(--panel-pad-inline)" }}>
+        <SectionHeader onRefresh={refresh} />
+        <div style={{ marginTop: "var(--sp-4)" }} className="flex items-center gap-4">
+          <p style={{ color: "var(--color-text-secondary)" }}>No inspection yet.</p>
+          <Button variant="primary" onClick={refresh}>
+            Run inspection
+          </Button>
+        </div>
       </div>
     );
   }
 
-  const [rows, cols] = inspectReport.shape;
-  const numerical = inspectReport.columns.filter((c) => c.kind === "numerical").length;
-  const categorical = inspectReport.columns.filter((c) => c.kind === "categorical").length;
-  const datetime = inspectReport.columns.filter((c) => c.kind === "datetime").length;
-
   return (
-    <div className="space-y-3">
-      <div className="grid grid-cols-3 gap-2">
-        <Card title="Shape" value={`${rows} × ${cols}`} sub="rows × cols" />
-        <Card title="Numeric" value={String(numerical)} sub="columns" />
-        <Card title="Categorical" value={String(categorical)} sub={`${datetime} datetime`} />
+    <div className="flex flex-col h-full">
+      <div
+        style={{
+          padding:
+            "var(--panel-pad-block) var(--panel-pad-inline) var(--panel-pad-block-tight) var(--panel-pad-inline)",
+        }}
+      >
+        <SectionHeader onRefresh={refresh} />
+        <p style={{ color: "var(--color-text-secondary)", marginTop: "var(--sp-4)" }}>
+          Get an idea of your dataset and its features.
+        </p>
       </div>
-      <div>
-        <h4 className="sans text-xs uppercase tracking-wide mb-1" style={{ color: "var(--color-text-secondary)" }}>
-          Columns
-        </h4>
-        <div className="border rounded overflow-hidden" style={{ borderColor: "var(--color-border)" }}>
-          <table className="w-full text-xs">
-            <thead style={{ background: "var(--color-bg-secondary)" }}>
-              <tr>
-                <th className="sans text-left px-2 py-1 text-[10px] uppercase" style={{ color: "var(--color-text-secondary)" }}>
-                  Name
-                </th>
-                <th className="sans text-left px-2 py-1 text-[10px] uppercase" style={{ color: "var(--color-text-secondary)" }}>
-                  Type
-                </th>
-                <th className="sans text-left px-2 py-1 text-[10px] uppercase" style={{ color: "var(--color-text-secondary)" }}>
-                  Kind
-                </th>
-                <th className="sans text-left px-2 py-1 text-[10px] uppercase" style={{ color: "var(--color-text-secondary)" }}>
-                  Nulls
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {inspectReport.columns.map((c) => (
+
+      <div className="flex-1 min-h-0 overflow-y-auto">
+        <table className="panel-table">
+          <thead>
+            <tr>
+              <th style={{ paddingLeft: "var(--panel-pad-inline)" }}>Feature</th>
+              <th style={{ width: 80 }}>Type</th>
+              <th style={{ width: 120 }}>Category</th>
+              <th style={{ textAlign: "right", paddingRight: "var(--panel-pad-inline)", width: 200 }}>&nbsp;</th>
+            </tr>
+          </thead>
+          <tbody>
+            {inspectReport.columns.map((c) => {
+              const review = columnReview[c.name] ?? "not_started";
+              const isSelected = selectedColumn === c.name;
+              return (
                 <tr
                   key={c.name}
-                  style={{ borderTop: "1px solid var(--color-border)", cursor: "pointer" }}
+                  className={isSelected ? "highlighted" : ""}
                   onClick={() => setSelectedColumn(c.name)}
+                  style={{ cursor: "pointer" }}
                 >
-                  <td className="mono px-2 py-1">{c.name}</td>
-                  <td className="mono px-2 py-1" style={{ color: "var(--color-text-secondary)" }}>
+                  <td className="mono" style={{ paddingLeft: "var(--panel-pad-inline)" }}>{c.name}</td>
+                  <td className="mono" style={{ color: "var(--color-text-secondary)" }}>
                     {c.dtype}
                   </td>
-                  <td className="px-2 py-1">
-                    <Badge tone={c.kind === "numerical" ? "accent" : c.kind === "datetime" ? "warning" : "default"}>
-                      {c.kind}
-                    </Badge>
-                    {c.date_format && (
-                      <span className="mono text-[10px] ml-1" style={{ color: "var(--color-text-secondary)" }}>
-                        {c.date_format}
-                      </span>
-                    )}
+                  <td>
+                    <KindPill kind={c.kind} />
                   </td>
-                  <td className="mono px-2 py-1">{c.null_count}</td>
+                  <td style={{ textAlign: "right", paddingRight: "var(--panel-pad-inline)" }}>
+                    <div
+                      className="flex items-center justify-end"
+                      style={{ gap: "var(--sp-2)" }}
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <SegBtn
+                        tone="not_started"
+                        on={review === "not_started"}
+                        onClick={() => setColumnReview(c.name, "not_started")}
+                      >
+                        not started
+                      </SegBtn>
+                      <SegBtn
+                        tone="in_progress"
+                        on={review === "in_progress"}
+                        onClick={() => setColumnReview(c.name, "in_progress")}
+                      >
+                        in progress
+                      </SegBtn>
+                    </div>
+                  </td>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              );
+            })}
+          </tbody>
+        </table>
       </div>
-      <Button variant="ghost" onClick={refresh}>
-        Re-run inspection
-      </Button>
     </div>
   );
 }
 
-function Card({ title, value, sub }: { title: string; value: string; sub: string }) {
+function SectionHeader({ onRefresh }: { onRefresh?: () => void }) {
   return (
-    <div
-      className="p-3 rounded"
-      style={{ background: "var(--color-bg-secondary)" }}
-    >
-      <div className="sans text-[10px] uppercase tracking-wide" style={{ color: "var(--color-text-secondary)" }}>
-        {title}
-      </div>
-      <div className="mono text-lg font-semibold">{value}</div>
-      <div className="sans text-[10px]" style={{ color: "var(--color-text-secondary)" }}>
-        {sub}
-      </div>
+    <div className="flex items-start justify-between gap-4">
+      <h2
+        style={{
+          fontFamily: "var(--font-sans)",
+          fontSize: "var(--fs-sm)",
+          fontWeight: 500,
+          lineHeight: 1.3,
+          margin: 0,
+          maxWidth: 420,
+        }}
+      >
+        Identify and detect outliers for handling in the next step.
+      </h2>
+      {onRefresh && (
+        <Button variant="ghost" onClick={onRefresh}>
+          Changes
+        </Button>
+      )}
     </div>
+  );
+}
+
+function KindPill({ kind }: { kind: string }) {
+  const tone: "accent" | "warning" | "success" =
+    kind === "numerical" ? "accent" : kind === "boolean" ? "success" : "warning";
+  return (
+    <span className="pill" data-tone={tone}>
+      {kind.toUpperCase()}
+    </span>
+  );
+}
+
+/* Figma segmented control: two separate 93x23 pill buttons with a 6px gap */
+function SegBtn({
+  children,
+  tone,
+  on,
+  onClick,
+}: {
+  children: React.ReactNode;
+  tone: "not_started" | "in_progress";
+  on: boolean;
+  onClick: () => void;
+}) {
+  const base: React.CSSProperties = {
+    height: 27,
+    width: 110,
+    padding: "0 var(--sp-3)",
+    fontFamily: "var(--font-sans)",
+    fontSize: "var(--fs-sm)",
+    fontWeight: 400,
+    borderRadius: 3,
+    border: "1px solid var(--color-border-strong)",
+    cursor: "pointer",
+    background: "transparent",
+    color: "var(--color-text-muted)",
+    lineHeight: 1,
+  };
+  const onStyle: React.CSSProperties = on
+    ? tone === "not_started"
+      ? { background: "var(--color-surface)", color: "var(--color-text-primary)" }
+      : {
+          background: "rgba(217, 151, 68, 0.14)",
+          color: "var(--color-warning)",
+          borderColor: "rgba(217, 151, 68, 0.45)",
+        }
+    : {};
+  return (
+    <button type="button" onClick={onClick} style={{ ...base, ...onStyle }}>
+      {children}
+    </button>
   );
 }

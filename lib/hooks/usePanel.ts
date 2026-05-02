@@ -3,6 +3,6 @@
 import { useAppStore } from "@/store/useAppStore";
 
 export function usePanel() {
-  const { panelPinned, setPanelPinned, activeSection, setActiveSection } = useAppStore();
-  return { panelPinned, setPanelPinned, activeSection, setActiveSection };
+  const { panelOpen, setPanelOpen, activeSection, setActiveSection } = useAppStore();
+  return { panelOpen, setPanelOpen, activeSection, setActiveSection };
 }

@@ -20,7 +20,7 @@ export function CorrelationHeatmap({
   }
   return (
     <div className="overflow-auto">
-      <table className="mono text-[10px]">
+      <table className="mono text-xs">
         <thead>
           <tr>
             <th></th>

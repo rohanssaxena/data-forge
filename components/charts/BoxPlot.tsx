@@ -67,12 +67,12 @@ export function BoxPlot({
             domain={[0, 1]}
             hide
           />
-          <YAxis tick={{ fill: "var(--color-text-secondary)", fontSize: 10 }} />
+          <YAxis tick={{ fill: "var(--color-text-secondary)", fontSize: 12 }} />
           <Tooltip
             contentStyle={{
               background: "var(--color-bg)",
               border: "1px solid var(--color-border)",
-              fontSize: 11,
+              fontSize: 13,
             }}
             formatter={(v: any, _name: string, ctx: any) => {
               if (ctx.dataKey === "y") return [v, `row ${ctx.payload.index}`];
@@ -98,7 +98,7 @@ export function BoxPlot({
           {/* Draw the box using a SVG overlay computed via state */}
         </ComposedChart>
       </ResponsiveContainer>
-      <div className="mono text-[10px] mt-1" style={{ color: "var(--color-text-secondary)" }}>
+      <div className="mono text-xs mt-1" style={{ color: "var(--color-text-secondary)" }}>
         Q1={stats.q1.toFixed(2)} · median={stats.median.toFixed(2)} · Q3={stats.q3.toFixed(2)} · IQR
         fences=[{stats.lower.toFixed(2)}, {stats.upper.toFixed(2)}]
       </div>

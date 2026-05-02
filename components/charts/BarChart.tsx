@@ -27,18 +27,18 @@ export function BarChart({
         <CartesianGrid stroke="var(--color-border)" strokeDasharray="3 3" />
         <XAxis
           dataKey={xKey}
-          tick={{ fill: "var(--color-text-secondary)", fontSize: 10 }}
+          tick={{ fill: "var(--color-text-secondary)", fontSize: 12 }}
           interval={0}
           angle={-30}
           textAnchor="end"
           height={50}
         />
-        <YAxis tick={{ fill: "var(--color-text-secondary)", fontSize: 10 }} />
+        <YAxis tick={{ fill: "var(--color-text-secondary)", fontSize: 12 }} />
         <Tooltip
           contentStyle={{
             background: "var(--color-bg)",
             border: "1px solid var(--color-border)",
-            fontSize: 11,
+            fontSize: 13,
           }}
         />
         <Bar dataKey={yKey} fill="var(--color-accent)" />

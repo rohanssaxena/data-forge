@@ -2,7 +2,7 @@
 
 import { create } from "zustand";
 import type { Snapshot, InspectReport } from "@/lib/supabase/types";
-import type { SectionId, SectionStatus, Theme } from "@/types";
+import type { SectionId, SectionStatus, Theme, InvalidCase, OutlierRule } from "@/types";
 
 type HighlightMap = {
   invalidCells?: Record<number, string[]>;
@@ -11,6 +11,8 @@ type HighlightMap = {
   invalidRows?: number[];
   featureColumns?: string[];
 };
+
+type ColumnReviewStatus = "not_started" | "in_progress";
 
 type AppState = {
   // theme
@@ -46,13 +48,27 @@ type AppState = {
   sectionStatus: Record<SectionId, SectionStatus>;
   setSectionStatus: (s: SectionId, v: SectionStatus) => void;
 
-  // Section 1 report
+  // Section 1 — inspect report & per-column review status
   inspectReport: InspectReport | null;
   setInspectReport: (r: InspectReport | null) => void;
+  columnReview: Record<string, ColumnReviewStatus>;
+  setColumnReview: (column: string, status: ColumnReviewStatus) => void;
 
-  // Panel
-  panelPinned: boolean;
-  setPanelPinned: (v: boolean) => void;
+  // Section 2 — invalid-data cases keyed by id
+  invalidCases: InvalidCase[];
+  setInvalidCases: (c: InvalidCase[]) => void;
+  upsertInvalidCase: (c: InvalidCase) => void;
+  removeInvalidCase: (id: string) => void;
+
+  // Section 3 — outlier rules
+  outlierRules: OutlierRule[];
+  setOutlierRules: (r: OutlierRule[]) => void;
+  upsertOutlierRule: (r: OutlierRule) => void;
+  removeOutlierRule: (id: string) => void;
+
+  // Panel visibility (floating only)
+  panelOpen: boolean;
+  setPanelOpen: (v: boolean) => void;
 
   // Column sidebar
   selectedColumn: string | null;
@@ -67,6 +83,18 @@ type AppState = {
   trainSnapshotId: string | null;
   testSnapshotId: string | null;
   setSplit: (origin: string, train: string, test: string) => void;
+};
+
+const initialSectionStatus: Record<SectionId, SectionStatus> = {
+  1: "not_started",
+  2: "not_started",
+  3: "not_started",
+  4: "not_started",
+  5: "not_started",
+  6: "not_started",
+  7: "not_started",
+  8: "not_started",
+  9: "not_started",
 };
 
 export const useAppStore = create<AppState>((set, get) => ({
@@ -135,26 +163,48 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   activeSection: 1,
   setActiveSection: (s) => set({ activeSection: s }),
-  sectionStatus: {
-    1: "not_started",
-    2: "not_started",
-    3: "not_started",
-    4: "not_started",
-    5: "not_started",
-    6: "not_started",
-    7: "not_started",
-    8: "not_started",
-    9: "not_started",
-    10: "not_started",
-  },
+  sectionStatus: initialSectionStatus,
   setSectionStatus: (s, v) =>
     set({ sectionStatus: { ...get().sectionStatus, [s]: v } }),
 
   inspectReport: null,
   setInspectReport: (r) => set({ inspectReport: r }),
+  columnReview: {},
+  setColumnReview: (column, status) =>
+    set({ columnReview: { ...get().columnReview, [column]: status } }),
 
-  panelPinned: false,
-  setPanelPinned: (v) => set({ panelPinned: v }),
+  invalidCases: [],
+  setInvalidCases: (c) => set({ invalidCases: c }),
+  upsertInvalidCase: (c) => {
+    const existing = get().invalidCases;
+    const idx = existing.findIndex((x) => x.id === c.id);
+    if (idx === -1) set({ invalidCases: [...existing, c] });
+    else {
+      const next = [...existing];
+      next[idx] = c;
+      set({ invalidCases: next });
+    }
+  },
+  removeInvalidCase: (id) =>
+    set({ invalidCases: get().invalidCases.filter((c) => c.id !== id) }),
+
+  outlierRules: [],
+  setOutlierRules: (r) => set({ outlierRules: r }),
+  upsertOutlierRule: (r) => {
+    const existing = get().outlierRules;
+    const idx = existing.findIndex((x) => x.id === r.id);
+    if (idx === -1) set({ outlierRules: [...existing, r] });
+    else {
+      const next = [...existing];
+      next[idx] = r;
+      set({ outlierRules: next });
+    }
+  },
+  removeOutlierRule: (id) =>
+    set({ outlierRules: get().outlierRules.filter((r) => r.id !== id) }),
+
+  panelOpen: true,
+  setPanelOpen: (v) => set({ panelOpen: v }),
 
   selectedColumn: null,
   setSelectedColumn: (c) => set({ selectedColumn: c }),

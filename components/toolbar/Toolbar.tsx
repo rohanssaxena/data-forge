@@ -3,7 +3,6 @@
 import Link from "next/link";
 import {
   ChevronLeft,
-  Menu,
   Moon,
   Redo2,
   Sun,
@@ -12,6 +11,8 @@ import {
   GitBranch,
   ScrollText,
   FileText,
+  PanelRightOpen,
+  PanelRightClose,
 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
@@ -24,13 +25,7 @@ import { LogViewer } from "./LogViewer";
 import { PreprocessingReport } from "./PreprocessingReport";
 import { ExportButton } from "./ExportButton";
 
-export function Toolbar({
-  menuOpen,
-  setMenuOpen,
-}: {
-  menuOpen: boolean;
-  setMenuOpen: (v: boolean) => void;
-}) {
+export function Toolbar() {
   const {
     projectName,
     projectId,
@@ -40,7 +35,8 @@ export function Toolbar({
     redo,
     theme,
     toggleTheme,
-    setActiveSnapshotId,
+    panelOpen,
+    setPanelOpen,
   } = useAppStore();
   const [renaming, setRenaming] = useState(false);
   const [nameDraft, setNameDraft] = useState(projectName ?? "");
@@ -90,9 +86,6 @@ export function Toolbar({
       className="flex items-center gap-2 px-3 py-2 border-b shrink-0"
       style={{ borderColor: "var(--color-border)", background: "var(--color-bg-secondary)" }}
     >
-      <Button variant="icon" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu">
-        <Menu size={16} />
-      </Button>
       <Link href="/" className="btn-icon" title="Back to projects">
         <ChevronLeft size={16} />
       </Link>
@@ -182,6 +175,11 @@ export function Toolbar({
           </Button>
         </Tooltip>
         <ExportButton />
+        <Tooltip label={panelOpen ? "Hide panel" : "Show panel"}>
+          <Button variant="icon" onClick={() => setPanelOpen(!panelOpen)}>
+            {panelOpen ? <PanelRightClose size={16} /> : <PanelRightOpen size={16} />}
+          </Button>
+        </Tooltip>
         <Tooltip label="Toggle theme">
           <Button variant="icon" onClick={toggleTheme}>
             {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}

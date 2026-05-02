@@ -54,15 +54,15 @@ export function DistributionPlot({
         <CartesianGrid stroke="var(--color-border)" strokeDasharray="3 3" />
         <XAxis
           dataKey="bin"
-          tick={{ fill: "var(--color-text-secondary)", fontSize: 10 }}
+          tick={{ fill: "var(--color-text-secondary)", fontSize: 12 }}
           interval={Math.ceil(bins / 6)}
         />
-        <YAxis tick={{ fill: "var(--color-text-secondary)", fontSize: 10 }} />
+        <YAxis tick={{ fill: "var(--color-text-secondary)", fontSize: 12 }} />
         <Tooltip
           contentStyle={{
             background: "var(--color-bg)",
             border: "1px solid var(--color-border)",
-            fontSize: 11,
+            fontSize: 13,
           }}
         />
         <Bar dataKey="count" fill="var(--color-accent)" />

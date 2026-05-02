@@ -29,33 +29,33 @@ export function ScatterPlot({
           type="number"
           dataKey="x"
           name={xLabel}
-          tick={{ fill: "var(--color-text-secondary)", fontSize: 10 }}
+          tick={{ fill: "var(--color-text-secondary)", fontSize: 12 }}
           label={{
             value: xLabel,
             position: "insideBottom",
             offset: -5,
             fill: "var(--color-text-secondary)",
-            fontSize: 11,
+            fontSize: 13,
           }}
         />
         <YAxis
           type="number"
           dataKey="y"
           name={yLabel}
-          tick={{ fill: "var(--color-text-secondary)", fontSize: 10 }}
+          tick={{ fill: "var(--color-text-secondary)", fontSize: 12 }}
           label={{
             value: yLabel,
             angle: -90,
             position: "insideLeft",
             fill: "var(--color-text-secondary)",
-            fontSize: 11,
+            fontSize: 13,
           }}
         />
         <Tooltip
           contentStyle={{
             background: "var(--color-bg)",
             border: "1px solid var(--color-border)",
-            fontSize: 11,
+            fontSize: 13,
           }}
           cursor={{ strokeDasharray: "3 3" }}
         />

@@ -89,7 +89,7 @@ export function LogViewer({ open, onClose }: { open: boolean; onClose: () => voi
       <div className="max-h-[60vh] overflow-auto">
         <table className="w-full text-xs">
           <thead
-            className="sans text-[10px] uppercase"
+            className="sans text-xs uppercase"
             style={{ color: "var(--color-text-secondary)" }}
           >
             <tr style={{ borderBottom: "1px solid var(--color-border)" }}>
