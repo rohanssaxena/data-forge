@@ -14,6 +14,33 @@ type HighlightMap = {
 
 type ColumnReviewStatus = "not_started" | "in_progress";
 
+export type CellAlignH = "left" | "center" | "right";
+export type CellAlignV = "top" | "middle" | "bottom";
+
+export type ViewerAppearance = {
+  fontSize: number;
+  padX: number;
+  padY: number;
+  gridlineColor: string | null;
+  valueColor: string | null;
+  alignH: CellAlignH;
+  alignV: CellAlignV;
+  panelPct: number;
+};
+
+export const DEFAULT_VIEWER_APPEARANCE: ViewerAppearance = {
+  fontSize: 13,
+  padX: 16,
+  padY: 13,
+  gridlineColor: null,
+  valueColor: null,
+  alignH: "left",
+  alignV: "middle",
+  panelPct: 50,
+};
+
+export type SelectedCell = { rowId: string; column: string };
+
 type AppState = {
   // theme
   theme: Theme;
@@ -66,9 +93,19 @@ type AppState = {
   upsertOutlierRule: (r: OutlierRule) => void;
   removeOutlierRule: (id: string) => void;
 
-  // Panel visibility (floating only)
+  // Panel visibility (legacy — panel is now always visible; kept for compatibility)
   panelOpen: boolean;
   setPanelOpen: (v: boolean) => void;
+
+  // Viewer appearance (persisted per project)
+  viewerAppearance: ViewerAppearance;
+  setViewerAppearance: (patch: Partial<ViewerAppearance>) => void;
+  replaceViewerAppearance: (next: ViewerAppearance) => void;
+
+  // Last-clicked cell in the data viewer (for row/col/cell highlighting
+  // and the toolbar's "go to selected cell" button).
+  selectedCell: SelectedCell | null;
+  setSelectedCell: (c: SelectedCell | null) => void;
 
   // Column sidebar
   selectedColumn: string | null;
@@ -205,6 +242,14 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   panelOpen: true,
   setPanelOpen: (v) => set({ panelOpen: v }),
+
+  viewerAppearance: DEFAULT_VIEWER_APPEARANCE,
+  setViewerAppearance: (patch) =>
+    set({ viewerAppearance: { ...get().viewerAppearance, ...patch } }),
+  replaceViewerAppearance: (next) => set({ viewerAppearance: next }),
+
+  selectedCell: null,
+  setSelectedCell: (c) => set({ selectedCell: c }),
 
   selectedColumn: null,
   setSelectedColumn: (c) => set({ selectedColumn: c }),

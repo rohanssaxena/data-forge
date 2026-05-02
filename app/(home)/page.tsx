@@ -93,7 +93,7 @@ export default function Home() {
       <main className="flex-1 p-6">
         {projects.length === 0 ? (
           <div
-            className="flex flex-col items-center justify-center h-96 rounded-lg border border-dashed"
+            className="flex flex-col items-center justify-center h-96 rounded border border-dashed"
             style={{ borderColor: "var(--color-border)" }}
           >
             <p className="sans text-sm" style={{ color: "var(--color-text-secondary)" }}>
